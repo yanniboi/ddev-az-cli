@@ -1,0 +1,25 @@
+name: az-cli
+
+project_files:
+  - azure/.gitignore
+  - commands/web/az
+  - commands/web/az-login
+  - docker-compose.az-cli.yaml
+  - web-build/Dockerfile.az-cli
+
+# Delete the stored az login and config with the add-on.
+removal_actions:
+  - rm -rf azure
+
+# The PAT is read from .ddev/.env.web.az-cli.local, a labeled .local env file.
+# Older DDEV versions silently ignore those.
+ddev_version_constraint: '>= v1.25.4'
+
+post_install_actions:
+  - |
+    #ddev-description:Explain how to add the Azure DevOps PAT
+    if ! grep -qs '^AZURE_DEVOPS_EXT_PAT=' .env.web.az-cli.local; then
+      echo "Add your Azure DevOps personal access token to .ddev/.env.web.az-cli.local:"
+      echo "  AZURE_DEVOPS_EXT_PAT=<your-token>"
+      echo "then run 'ddev restart' and 'ddev az-login'."
+    fi

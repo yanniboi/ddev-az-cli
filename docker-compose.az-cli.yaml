@@ -1,0 +1,14 @@
+#ddev-generated
+# Keep az config and logins across restarts and rebuilds. az stores them in
+# ~/.azure by default, and DDEV recreates the container on every start.
+# .ddev/azure is inside the project mount, so it persists and no other DDEV
+# project can read it. azure/.gitignore keeps it out of version control.
+#
+# Extensions are installed in the image (see web-build/Dockerfile.az-cli), so
+# point az at them rather than at the config directory.
+services:
+  web:
+    environment:
+      - AZURE_CONFIG_DIR=/var/www/html/.ddev/azure
+      - AZURE_EXTENSION_DIR=/opt/az-cli/extensions
+      - AZURE_CORE_COLLECT_TELEMETRY=no

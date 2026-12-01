@@ -1,0 +1,52 @@
+#!/usr/bin/env bash
+#ddev-generated
+
+## Description: Authenticate the Azure CLI with an Azure DevOps personal access token (PAT).
+## Usage: az-login [organization-url] [project]
+## Example: "ddev az-login https://dev.azure.com/my-org" or "ddev az-login https://dev.azure.com/my-org MyProject"
+
+set -euo pipefail
+
+org="${1:-${AZURE_DEVOPS_ORG:-}}"
+project="${2:-${AZURE_DEVOPS_PROJECT:-}}"
+
+if [ -z "${org}" ]; then
+  org=$(az devops configure --list 2>/dev/null | sed -n 's/^organization *= *//p')
+fi
+if [ -z "${org}" ]; then
+  echo "No organization given. Pass it as the first argument or set AZURE_DEVOPS_ORG, e.g.:" >&2
+  echo "  ddev az-login https://dev.azure.com/my-org" >&2
+  exit 1
+fi
+# Accept a bare organization name as well as a URL.
+case "${org}" in
+  http://* | https://*) ;;
+  *) org="https://dev.azure.com/${org}" ;;
+esac
+
+defaults=("organization=${org}")
+[ -n "${project}" ] && defaults+=("project=${project}")
+az devops configure --defaults "${defaults[@]}"
+
+if [ -n "${AZURE_DEVOPS_EXT_PAT:-}" ]; then
+  echo "Using the PAT from AZURE_DEVOPS_EXT_PAT (.ddev/.env.web.az-cli.local)."
+else
+  # az devops login reads the token from stdin. Read it here without echo so
+  # it never shows on screen or in shell history.
+  read -rsp "Azure DevOps PAT for ${org}: " pat
+  echo
+  if [ -z "${pat}" ]; then
+    echo "No PAT given." >&2
+    exit 1
+  fi
+  printf '%s' "${pat}" | az devops login --organization "${org}" --only-show-errors
+  unset pat
+fi
+
+# Check the token works.
+if az devops project list --organization "${org}" --top 1 --output none --only-show-errors; then
+  echo "Authenticated to ${org}."
+else
+  echo "Authentication to ${org} failed. Check the PAT and its scopes." >&2
+  exit 1
+fi

@@ -1,0 +1,42 @@
+#ddev-generated
+# Install the Azure CLI (az) and the azure-devops extension in the web
+# container.
+# https://learn.microsoft.com/cli/azure/install-azure-cli-linux?pivots=apt
+#
+# This mirrors Microsoft's https://aka.ms/InstallAzureCLIDeb script. Microsoft
+# doesn't publish a package for every Debian release (trixie has none yet), so
+# fall back to the bookworm package, as their script does.
+#
+# The azure-devops extension provides PAT authentication (az devops login and
+# AZURE_DEVOPS_EXT_PAT). It goes in /opt/az-cli/extensions rather than ~/.azure,
+# because the config directory lives in the project (.ddev/azure).
+RUN export DEBIAN_FRONTEND=noninteractive \
+    && apt-get update \
+    && apt-get install -y --no-install-recommends ca-certificates curl gnupg \
+    && mkdir -p /etc/apt/keyrings \
+    && curl -fsSL --retry 2 https://packages.microsoft.com/keys/microsoft.asc \
+         | gpg --dearmor -o /etc/apt/keyrings/microsoft.gpg \
+    && chmod go+r /etc/apt/keyrings/microsoft.gpg \
+    && dist=$(. /etc/os-release && echo "$VERSION_CODENAME") \
+    && if ! curl -fsSL --retry 2 -o /dev/null "https://packages.microsoft.com/repos/azure-cli/dists/${dist}/Release"; then dist=bookworm; fi \
+    && printf 'Types: deb\nURIs: https://packages.microsoft.com/repos/azure-cli/\nSuites: %s\nComponents: main\nArchitectures: %s\nSigned-By: /etc/apt/keyrings/microsoft.gpg\n' \
+         "$dist" "$(dpkg --print-architecture)" > /etc/apt/sources.list.d/azure-cli.sources \
+    && apt-get update \
+    && apt-get install -y --no-install-recommends azure-cli \
+    && rm -rf /var/lib/apt/lists/*
+
+# Install the extension with a throwaway config dir so the image ships no
+# az config, logs or telemetry files.
+#
+# az devops login pip-installs keyring into the extension directory on first
+# use, which the web user can't write to. Install the same version now. The
+# container has no keyring backend, so az devops login then falls back to a
+# PAT file in $AZURE_CONFIG_DIR/azuredevops, which persists with the project.
+RUN install_tmp=$(mktemp -d) \
+    && AZURE_CONFIG_DIR=$install_tmp AZURE_EXTENSION_DIR=/opt/az-cli/extensions \
+         az extension add --name azure-devops --only-show-errors \
+    && /opt/az/bin/python3 -m pip install --quiet --disable-pip-version-check --no-cache-dir \
+         --target /opt/az-cli/extensions/azure-devops 'keyring~=17.1.1' \
+    && chmod -R a+rX /opt/az-cli \
+    && rm -rf "$install_tmp" \
+    && az version --output none

@@ -1,0 +1,29 @@
+{
+  "name": "ddev-az-cli",
+  "version": "0.0.0-development",
+  "private": true,
+  "description": "DDEV add-on that installs the Azure CLI (az) in the web container and authenticates it with a personal access token",
+  "scripts": {
+    "commitlint": "commitlint --edit",
+    "prepare": "husky"
+  },
+  "release": {
+    "branches": [
+      "main"
+    ],
+    "plugins": [
+      "@semantic-release/commit-analyzer",
+      "@semantic-release/release-notes-generator",
+      "@semantic-release/github"
+    ]
+  },
+  "devDependencies": {
+    "@commitlint/cli": "^19.8.1",
+    "@commitlint/config-conventional": "^19.8.1",
+    "@semantic-release/commit-analyzer": "^13.0.0",
+    "@semantic-release/github": "^10.0.0",
+    "@semantic-release/release-notes-generator": "^14.0.0",
+    "husky": "^9.1.7",
+    "semantic-release": "^24.0.0"
+  }
+}

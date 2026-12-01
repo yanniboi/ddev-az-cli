@@ -1,0 +1,6 @@
+#ddev-generated
+# az keeps its config here, and az devops login may store the PAT here in
+# plain text. Ignore everything but this file, so teammates who clone the
+# project get the ignore rule too.
+*
+!.gitignore

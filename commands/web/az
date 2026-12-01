@@ -1,0 +1,9 @@
+#!/usr/bin/env bash
+#ddev-generated
+
+## Description: Run the Azure CLI (az) in the web container.
+## Usage: az [command] [flags]
+## Example: "ddev az devops project list" or "ddev az repos pr list"
+## ExecRaw: true
+
+exec az "$@"

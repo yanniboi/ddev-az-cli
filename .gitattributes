@@ -1,0 +1,9 @@
+# Exclude files from releases/tarballs
+tests/ export-ignore
+.github/ export-ignore
+.gitattributes export-ignore
+.editorconfig export-ignore
+package.json export-ignore
+package-lock.json export-ignore
+.husky/ export-ignore
+commitlint.config.cjs export-ignore
