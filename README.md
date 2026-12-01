@@ -26,7 +26,7 @@ After installation, make sure to commit the `.ddev` directory to version control
 ## Authentication
 
 1. [Create a PAT](https://learn.microsoft.com/azure/devops/organizations/accounts/use-personal-access-tokens-to-authenticate) in Azure DevOps with the scopes you need, for example **Code (Read)** and **Work Items (Read)**.
-2. Put it in `.ddev/.env.web.az-cli.local`. DDEV loads that file into the web container, and its generated `.gitignore` keeps `.local` files out of version control. Use an editor rather than the command line, so the token stays out of your shell history:
+2. `ddev add-on get` creates `.ddev/.env.web.az-cli.local` with commented-out placeholders. Open it in an editor, uncomment `AZURE_DEVOPS_EXT_PAT` and paste your token. DDEV loads the file into the web container, and its generated `.gitignore` keeps `.local` files out of version control. Reinstalling the add-on keeps an existing file.
 
    ```bash
    AZURE_DEVOPS_EXT_PAT=your-token
@@ -39,7 +39,7 @@ After installation, make sure to commit the `.ddev` directory to version control
    ddev az-login https://dev.azure.com/my-org MyProject
    ```
 
-   `ddev az-login my-org` works too. You can also set `AZURE_DEVOPS_ORG` and `AZURE_DEVOPS_PROJECT` in the same env file and run `ddev az-login` with no arguments.
+   `ddev az-login my-org` works too. You can also uncomment `AZURE_DEVOPS_ORG` and `AZURE_DEVOPS_PROJECT` in the same env file and run `ddev az-login` with no arguments.
 
 The Azure DevOps extension reads `AZURE_DEVOPS_EXT_PAT` on every command, so nothing else is stored and the token also reaches agent sandboxes and scripts that can't answer a prompt.
 
@@ -75,6 +75,7 @@ The add-on sets `AZURE_CONFIG_DIR` to `.ddev/azure`, so the default organization
 | `.ddev/commands/web/az-login` | The `ddev az-login` command |
 | `.ddev/docker-compose.az-cli.yaml` | Sets `AZURE_CONFIG_DIR` and `AZURE_EXTENSION_DIR`, and turns off telemetry |
 | `.ddev/azure/.gitignore` | Keeps the stored config and any PAT out of version control |
+| `.ddev/.env.web.az-cli.local` | Created once with placeholders for the PAT and default organization and project. Not overwritten or removed by the add-on |
 
 Microsoft doesn't publish an `azure-cli` package for every Debian release. When there is none for the web image's release (Debian trixie at the time of writing), the build uses the bookworm package, as Microsoft's own install script does.
 

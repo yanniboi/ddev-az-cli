@@ -17,9 +17,26 @@ ddev_version_constraint: '>= v1.25.4'
 
 post_install_actions:
   - |
-    #ddev-description:Explain how to add the Azure DevOps PAT
-    if ! grep -qs '^AZURE_DEVOPS_EXT_PAT=' .env.web.az-cli.local; then
-      echo "Add your Azure DevOps personal access token to .ddev/.env.web.az-cli.local:"
-      echo "  AZURE_DEVOPS_EXT_PAT=<your-token>"
+    #ddev-description:Create .ddev/.env.web.az-cli.local for the Azure DevOps PAT
+    # Keep an existing file: it may already hold a token.
+    if [ -f .env.web.az-cli.local ]; then
+      echo "Keeping existing .ddev/.env.web.az-cli.local"
+    else
+      cat > .env.web.az-cli.local <<'ENV'
+    # Azure CLI add-on settings, loaded into the web container on `ddev restart`.
+    # DDEV's .ddev/.gitignore keeps *.local files out of version control.
+    #
+    # The values stay commented out until you fill them in: an empty
+    # AZURE_DEVOPS_EXT_PAT would still override a PAT stored by `az devops login`.
+
+    # Azure DevOps personal access token (PAT).
+    # Create one at https://dev.azure.com/<org>/_usersSettings/tokens
+    #AZURE_DEVOPS_EXT_PAT=
+
+    # Default organization and project, used by `ddev az-login` with no arguments.
+    #AZURE_DEVOPS_ORG=https://dev.azure.com/my-org
+    #AZURE_DEVOPS_PROJECT=MyProject
+    ENV
+      echo "Created .ddev/.env.web.az-cli.local. Uncomment and fill in AZURE_DEVOPS_EXT_PAT,"
       echo "then run 'ddev restart' and 'ddev az-login'."
     fi

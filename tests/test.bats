@@ -64,6 +64,13 @@ login_checks() {
   assert_success
   assert_output "/var/www/html/.ddev/azure"
 
+  # Install creates the env file with placeholders, all commented out.
+  assert_file_exists "${TESTDIR}/.ddev/.env.web.az-cli.local"
+  run grep -c '^#AZURE_DEVOPS_EXT_PAT=$' "${TESTDIR}/.ddev/.env.web.az-cli.local"
+  assert_output "1"
+  run grep -c '^[^#]' "${TESTDIR}/.ddev/.env.web.az-cli.local"
+  assert_output "0"
+
   # az-login stores the default organization and project there.
   run ddev exec 'printf "AZURE_DEVOPS_EXT_PAT=not-a-real-token\n" > /var/www/html/.ddev/.env.web.az-cli.local'
   assert_success
